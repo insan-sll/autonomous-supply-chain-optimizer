@@ -55,8 +55,8 @@ def build_crew(analysis: SupplyChainAnalysis, model: str | None = None) -> Crew:
     source = Task(
         description=(
             "For each short part, recommend one supplier from the listed options and justify "
-            "the cost versus lead-time trade-off. Flag any part with no supplier. "
-            f"{NUMBERS_RULE}"
+            "the cost versus lead-time trade-off. Flag a part as having no supplier only if "
+            f"it appears in unsourceable_parts. {NUMBERS_RULE}\n\n{analysis_json}"
         ),
         expected_output="One recommended supplier per part, with a one-line justification.",
         agent=procurement,
@@ -65,7 +65,7 @@ def build_crew(analysis: SupplyChainAnalysis, model: str | None = None) -> Crew:
     brief = Task(
         description=(
             "Write a three-bullet executive briefing: the production impact, the sourcing "
-            f"decision with its total cost, and any open risk. {NUMBERS_RULE}"
+            f"decision with its total cost, and any open risk. {NUMBERS_RULE}\n\n{analysis_json}"
         ),
         expected_output="Exactly three bullet points.",
         agent=director,
