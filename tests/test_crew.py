@@ -24,3 +24,16 @@ def test_crew_receives_precomputed_figures(monkeypatch: pytest.MonkeyPatch) -> N
     assert '"max_buildable_units": 2' in first_task
     assert "Ceramic Bearings" in first_task
     assert crew.tasks[2].context == [crew.tasks[0], crew.tasks[1]]
+
+
+def test_every_task_sees_the_supplier_options(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Regression: the supplier options were only in the first task, so the procurement
+    # agent reported "no supplier options" while the analysis listed two.
+    monkeypatch.setenv("GEMINI_API_KEY", "test-key")
+    analysis = analyze(SupplyChainData.sample(SAMPLE_DIR))
+    supplier = analysis.sourcing[0].all_options[0].supplier_name
+
+    crew = crew_module.build_crew(analysis)
+
+    for task in crew.tasks:
+        assert supplier in task.description
